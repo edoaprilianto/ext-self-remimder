@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Co-Pilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="greeting-section">
+          <div class="greeting-icon" id="greetingIcon">🌙</div>
+          <div class="greeting-text">
+            <p class="greeting-time" id="greetingTime">Selamat Malam,</p>
+            <h1 class="user-name" id="userName">Sahabat</h1>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="current-time" id="currentTime">--:--</div>
+          <div class="current-date" id="currentDate">--</div>
+        </div>
+      </div>
+      <div class="header-glow"></div>
+    </header>
+
+    <!-- Quick Stats Bar -->
+    <div class="quick-stats">
+      <div class="stat-item" id="nextPrayerStat">
+        <span class="stat-icon">⏰</span>
+        <span class="stat-label">Next</span>
+        <span class="stat-value" id="quickPrayerTime">--:--</span>
+      </div>
+      <div class="stat-item" id="tasksStat">
+        <span class="stat-icon">✓</span>
+        <span class="stat-label">Tasks</span>
+        <span class="stat-value" id="quickTaskCount">0</span>
+      </div>
+      <div class="stat-item" id="habitsStat">
+        <span class="stat-icon">⚡</span>
+        <span class="stat-label">Streak</span>
+        <span class="stat-value" id="quickStreak">0</span>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="home">
+        <span class="tab-icon">◉</span>
+        <span>Home</span>
+      </button>
+      <button class="tab-btn" data-tab="prayer">
+        <span class="tab-icon">◷</span>
+        <span>Schedule</span>
+      </button>
+      <button class="tab-btn" data-tab="tasks">
+        <span class="tab-icon">☑</span>
+        <span>Tasks</span>
+      </button>
+      <button class="tab-btn" data-tab="reminders">
+        <span class="tab-icon">⏰</span>
+        <span>Alerts</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <span class="tab-icon">⚙</span>
+        <span></span>
+      </button>
+    </nav>
+
+    <!-- Home/Dashboard Tab -->
+    <section class="tab-content active" id="home-tab">
+      <!-- Motivational Quote Card -->
+      <div class="quote-card">
+        <div class="quote-decoration">❝</div>
+        <p class="quote-text" id="dailyQuote">Loading today's insight...</p>
+        <p class="quote-source" id="quoteSource"></p>
+        <button class="quote-refresh" id="refreshQuote" title="New quote">↻</button>
+      </div>
+
+      <!-- Next Event Widget -->
+      <div class="widget next-prayer-widget" id="homeNextPrayer">
+        <div class="widget-header">
+          <span class="widget-icon">◷</span>
+          <span class="widget-title">Next Schedule</span>
+        </div>
+        <div class="widget-body prayer-widget-body">
+          <div class="prayer-info">
+            <span class="prayer-name-large" id="homePrayerName">--</span>
+            <span class="prayer-time-large" id="homePrayerTime">--:--</span>
+          </div>
+          <div class="countdown-circle" id="homeCountdown">
+            <span class="countdown-value" id="homeCountdownValue">--:--</span>
+            <span class="countdown-label">left</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Tasks Widget -->
+      <div class="widget tasks-widget">
+        <div class="widget-header">
+          <span class="widget-icon">☑</span>
+          <span class="widget-title">Today's Tasks</span>
+          <button class="widget-action" id="goToTasks">View All →</button>
+        </div>
+        <div class="widget-body" id="homeTasks">
+          <div class="empty-widget">
+            <p>No tasks for today</p>
+            <button class="btn-quick-add" id="quickAddTask">+ Add Task</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Habits Widget -->
+      <div class="widget habits-widget">
+        <div class="widget-header">
+          <span class="widget-icon">⚡</span>
+          <span class="widget-title">Daily Habits</span>
+        </div>
+        <div class="widget-body habits-grid" id="habitsGrid">
+          <!-- Habits will be inserted here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Tab -->
+    <section class="tab-content" id="prayer-tab">
+      <div class="prayer-header">
+        <div class="location-info">
+          <span class="location-icon">◎</span>
+          <span id="locationName">Loading...</span>
+        </div>
+        <div class="hijri-date" id="hijriDate"></div>
+      </div>
+
+      <!-- Prayer Reminder Toggle -->
+      <div class="prayer-reminder-toggle">
+        <div class="reminder-toggle-content">
+          <div class="reminder-toggle-info">
+            <span class="reminder-toggle-icon">🔔</span>
+            <div class="reminder-toggle-text">
+              <span class="reminder-toggle-title">Prayer Reminders</span>
+              <span class="reminder-toggle-status" id="prayerReminderStatus">Enabled</span>
+            </div>
+          </div>
+          <label class="toggle-switch-large">
+            <input type="checkbox" id="prayerReminderToggle" checked>
+            <span class="toggle-slider-large"></span>
+          </label>
+        </div>
+        <div class="reminder-settings-mini" id="reminderSettingsMini">
+          <div class="mini-setting">
+            <span>Early reminder:</span>
+            <select id="prayerReminderMinutes">
+              <option value="0">Off</option>
+              <option value="5" selected>5 min</option>
+              <option value="10">10 min</option>
+              <option value="15">15 min</option>
+            </select>
+          </div>
+          <div class="mini-setting">
+            <span>Sound:</span>
+            <label class="mini-toggle">
+              <input type="checkbox" id="prayerSoundToggle" checked>
+              <span class="mini-toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="next-prayer-card" id="nextPrayerCard">
+        <div class="next-prayer-label">NEXT UP</div>
+        <div class="next-prayer-name" id="nextPrayerName">--</div>
+        <div class="next-prayer-time" id="nextPrayerTime">--:--</div>
+        <div class="countdown" id="countdown">--:--:--</div>
+      </div>
+
+      <div class="prayer-list" id="prayerList">
+        <!-- Prayer times will be inserted here -->
+      </div>
+    </section>
+
+    <!-- Tasks Tab -->
+    <section class="tab-content" id="tasks-tab">
+      <div class="tasks-header">
+        <h2>Tasks</h2>
+        <div class="tasks-filter">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="today">Today</button>
+          <button class="filter-btn" data-filter="upcoming">Upcoming</button>
+        </div>
+      </div>
+
+      <!-- Quick Add Task -->
+      <div class="quick-add-task">
+        <input type="text" id="taskInput" placeholder="Add new task..." class="task-input">
+        <input type="date" id="taskDate" class="task-date-input">
+        <button class="btn-add-task" id="addTaskBtn">+</button>
+      </div>
+
+      <div class="tasks-list" id="tasksList">
+        <!-- Tasks will be inserted here -->
+      </div>
+
+      <div class="empty-tasks hidden" id="emptyTasks">
+        <div class="empty-icon">✨</div>
+        <p>No tasks yet</p>
+        <span>Add a new task above</span>
+      </div>
+
+      <!-- Task Stats -->
+      <div class="task-stats" id="taskStats">
+        <div class="task-stat">
+          <span class="stat-number" id="completedToday">0</span>
+          <span class="stat-text">Done Today</span>
+        </div>
+        <div class="task-stat">
+          <span class="stat-number" id="totalPending">0</span>
+          <span class="stat-text">Pending</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notes Tab -->
+    <section class="tab-content" id="notes-tab">
+      <div class="notes-header">
+        <h2>Personal Notes</h2>
+        <button class="btn-add-note" id="addNoteBtn">
+          <span>+</span> Add
+        </button>
+      </div>
+
+      <!-- Note Editor Modal -->
+      <div class="note-editor hidden" id="noteEditor">
+        <input type="text" class="note-title-input" id="noteTitle" placeholder="Note title...">
+        <textarea class="note-content-input" id="noteContent" placeholder="Write your note here..."></textarea>
+        <div class="note-editor-actions">
+          <button class="btn-cancel" id="cancelNote">Cancel</button>
+          <button class="btn-save" id="saveNote">Save</button>
+        </div>
+      </div>
+
+      <div class="notes-list" id="notesList">
+        <!-- Notes will be inserted here -->
+      </div>
+
+      <div class="empty-notes hidden" id="emptyNotes">
+        <div class="empty-icon">📝</div>
+        <p>No notes yet</p>
+        <span>Click "Add" to create a new note</span>
+      </div>
+    </section>
+
+    <!-- Reminders Tab -->
+    <section class="tab-content" id="reminders-tab">
+      <div class="reminders-header">
+        <h2>Custom Alerts</h2>
+        <button class="btn-add-reminder" id="addReminderBtn">
+          <span>+</span> Add
+        </button>
+      </div>
+
+      <!-- Reminder Editor -->
+      <div class="reminder-editor hidden" id="reminderEditor">
+        <div class="reminder-form">
+          <div class="form-group">
+            <label>Title:</label>
+            <input type="text" id="reminderTitle" placeholder="e.g. Daily Report" class="reminder-input">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>Time:</label>
+              <input type="time" id="reminderTime" class="reminder-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Days:</label>
+            <div class="days-selector">
+              <label class="day-checkbox">
+                <input type="checkbox" value="1" class="reminder-day"> Mon
+              </label>
+              <label class="day-checkbox">
+                <input type="checkbox" value="2" class="reminder-day"> Tue
+              </label>
+              <label class="day-checkbox">
+                <input type="checkbox" value="3" class="reminder-day"> Wed
+              </label>
+              <label class="day-checkbox">
+                <input type="checkbox" value="4" class="reminder-day"> Thu
+              </label>
+              <label class="day-checkbox">
+                <input type="checkbox" value="5" class="reminder-day"> Fri
+              </label>
+              <label class="day-checkbox">
+                <input type="checkbox" value="6" class="reminder-day"> Sat
+              </label>
+              <label class="day-checkbox">
+                <input type="checkbox" value="0" class="reminder-day"> Sun
+              </label>
+            </div>
+            <button class="btn-select-all-days" id="selectWeekdays">Select Weekdays</button>
+          </div>
+
+          <div class="form-group">
+            <label>Link (optional):</label>
+            <input type="url" id="reminderUrl" placeholder="https://forms.google.com/..." class="reminder-input">
+          </div>
+
+          <div class="form-group">
+            <label>Message:</label>
+            <textarea id="reminderMessage" placeholder="Message to display..." class="reminder-textarea"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Icon:</label>
+            <div class="icon-selector">
+              <button class="icon-option selected" data-icon="📝">📝</button>
+              <button class="icon-option" data-icon="📋">📋</button>
+              <button class="icon-option" data-icon="💼">💼</button>
+              <button class="icon-option" data-icon="📧">📧</button>
+              <button class="icon-option" data-icon="📞">📞</button>
+              <button class="icon-option" data-icon="💊">💊</button>
+              <button class="icon-option" data-icon="💧">💧</button>
+              <button class="icon-option" data-icon="🏃">🏃</button>
+              <button class="icon-option" data-icon="🎯">🎯</button>
+              <button class="icon-option" data-icon="⚡">⚡</button>
+            </div>
+          </div>
+
+          <div class="reminder-editor-actions">
+            <button class="btn-cancel" id="cancelReminder">Cancel</button>
+            <button class="btn-save" id="saveReminder">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminders List -->
+      <div class="reminders-list" id="remindersList">
+        <!-- Reminders will be inserted here -->
+      </div>
+
+      <div class="empty-reminders hidden" id="emptyReminders">
+        <div class="empty-icon">⏰</div>
+        <p>No alerts set</p>
+        <span>Add alerts for important tasks</span>
+      </div>
+    </section>
+
+    <!-- Settings Tab -->
+    <section class="tab-content" id="settings-tab">
+      <!-- Profile Section -->
+      <div class="settings-section profile-section">
+        <h3>◉ Profile</h3>
+        <div class="setting-item">
+          <label>Your Name:</label>
+          <input type="text" id="userNameInput" placeholder="Enter your name">
+        </div>
+        <button class="btn-save-profile" id="saveProfile">Save Profile</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>◷ Schedule Notifications</h3>
+        <div class="setting-item">
+          <label class="toggle-switch">
+            <input type="checkbox" id="notifEnabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <span>Enable notifications</span>
+        </div>
+        <div class="setting-item">
+          <label class="toggle-switch">
+            <input type="checkbox" id="soundEnabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <span>Sound enabled</span>
+        </div>
+        <div class="setting-item">
+          <label>Remind before schedule (minutes):</label>
+          <select id="reminderMinutes">
+            <option value="0">On time</option>
+            <option value="5" selected>5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes</option>
+          </select>
+        </div>
+        <button class="btn-test-notif" id="testNotification">Test Notification</button>
+        <div class="notif-status" id="notifStatus"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>◎ Location</h3>
+        <div class="setting-item location-setting">
+          <label>City:</label>
+          <input type="text" id="cityInput" placeholder="e.g. Jakarta">
+        </div>
+        <div class="setting-item location-setting">
+          <label>Country:</label>
+          <input type="text" id="countryInput" placeholder="e.g. Indonesia">
+        </div>
+        <button class="btn-update-location" id="updateLocation">Update Location</button>
+        <button class="btn-detect-location" id="detectLocation">Auto Detect</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>⚙ Calculation Method</h3>
+        <div class="setting-item">
+          <select id="calculationMethod">
+            <option value="20">Kemenag RI</option>
+            <option value="11">MUIS Singapore</option>
+            <option value="3">Muslim World League</option>
+            <option value="2">ISNA (North America)</option>
+            <option value="5">Egyptian General Authority</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>⏸ Break Reminder</h3>
+        <p class="setting-desc">Remind you to stand up after sitting too long</p>
+        <div class="setting-item">
+          <label class="toggle-switch">
+            <input type="checkbox" id="breakEnabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+          <span>Enable reminder</span>
+        </div>
+        <div class="setting-item">
+          <label>Remind every:</label>
+          <select id="breakInterval">
+            <option value="15">15 minutes</option>
+            <option value="25">25 minutes</option>
+            <option value="30" selected>30 minutes</option>
+            <option value="45">45 minutes</option>
+            <option value="60">60 minutes</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Break duration:</label>
+          <select id="breakDuration">
+            <option value="1">1 minute</option>
+            <option value="2">2 minutes</option>
+            <option value="3">3 minutes</option>
+            <option value="5" selected>5 minutes</option>
+          </select>
+        </div>
+        <div class="break-status" id="breakStatus">
+          <span class="break-timer" id="breakTimer">--:--</span>
+          <span class="break-label">until next break</span>
+        </div>
+        <div class="break-actions">
+          <button class="btn-break" id="startBreakNow">Take Break Now</button>
+          <button class="btn-break secondary" id="resetBreakTimer">↻ Reset</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3>⚡ Daily Habits</h3>
+        <div class="habits-settings" id="habitsSettings">
+          <!-- Habit settings will be inserted here -->
+        </div>
+        <div class="add-habit-form">
+          <input type="text" id="newHabitInput" placeholder="Add new habit...">
+          <input type="text" id="newHabitEmoji" placeholder="⚡" maxlength="2" class="emoji-input">
+          <button class="btn-add-habit" id="addHabitBtn">+</button>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <p class="version">Personal Co-Pilot v1.3.0</p>
+        <p class="credits">🔒 Data stored locally in your browser</p>
+      </div>
+    </section>
+
+    <!-- Floating Assistant Button -->
+    <div class="assistant-fab" id="assistantFab">
+      <span class="fab-icon">💡</span>
+    </div>
+
+    <!-- Assistant Panel -->
+    <div class="assistant-panel hidden" id="assistantPanel">
+      <div class="assistant-header">
+        <span>💡 Tips dari Co-Pilot</span>
+        <button class="close-panel" id="closeAssistant">×</button>
+      </div>
+      <div class="assistant-content" id="assistantContent">
+        <!-- Tips will be inserted here -->
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
